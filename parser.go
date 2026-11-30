@@ -59,7 +59,8 @@ var (
 		}
 	})
 
-	identifier = goparsify.Chars("a-zA-Z0-9-_.")
+	// Module names can contain "+", as in sigc++-2.0 and gtk+-3.0.
+	identifier = goparsify.Chars("a-zA-Z0-9-_.+")
 	version    = goparsify.Chars("a-zA-Z0-9-.")
 
 	verLessThan         = goparsify.Exact("<").Map(func(n *goparsify.Result) { n.Result = VersionLessThan })
