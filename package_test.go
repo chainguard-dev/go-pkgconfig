@@ -68,3 +68,25 @@ func Test_LoadPython(t *testing.T) {
 	require.Equal(t, pkg.Name, "Python")
 	require.Equal(t, pkg.Version, "3.11")
 }
+
+func Test_LoadPlusInModuleName(t *testing.T) {
+	pkg, err := Load("testdata/cairomm-1.0.pc")
+	require.NoError(t, err)
+
+	require.Equal(t, "cairomm", pkg.Name)
+	require.Equal(t, "1.14.5", pkg.Version)
+
+	require.Len(t, pkg.Requires, 2)
+	require.Equal(t, "sigc++-2.0", pkg.Requires[0].Identifier)
+	require.Equal(t, "2.6.0", pkg.Requires[0].Version)
+	require.Equal(t, "cairo", pkg.Requires[1].Identifier)
+	require.Equal(t, "1.12.0", pkg.Requires[1].Version)
+}
+
+func Test_ParsePlusInModuleName(t *testing.T) {
+	pkg, err := Parse("Name: gtkmm\nVersion: 3.24.9\nRequires: gtk+-3.0, libxml++-2.6\nRequires.private: gtk+-wayland-3.0\n")
+	require.NoError(t, err)
+
+	require.Equal(t, []Dependency{{Identifier: "gtk+-3.0"}, {Identifier: "libxml++-2.6"}}, pkg.Requires)
+	require.Equal(t, []Dependency{{Identifier: "gtk+-wayland-3.0"}}, pkg.RequiresPrivate)
+}
